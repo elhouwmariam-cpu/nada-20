@@ -1,0 +1,309 @@
+:root {
+  --deep: #070f1c;
+  --mid: #10203a;
+  --gold: #e5c158;
+  --line: rgba(229, 193, 88, .35);
+  --text: #f5f7fa;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Cairo', sans-serif;
+  background: radial-gradient(circle at top, #172e52, var(--deep) 75%);
+  color: var(--text);
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.wrapper {
+  width: min(94vw, 720px);
+  background: linear-gradient(160deg, #132645, #0a1426);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  padding: 28px 22px;
+  box-shadow: 0 28px 70px #000a;
+  text-align: center;
+}
+
+.title {
+  font: 700 clamp(1.6rem, 5vw, 2.4rem) 'Playfair Display', serif;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+.subtitle {
+  color: #b7c7de;
+  font-size: .98rem;
+  margin-bottom: 18px;
+}
+
+.countdown {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.time-box {
+  background: rgba(16, 32, 58, .85);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 8px;
+}
+
+.time-box strong {
+  display: block;
+  font-size: clamp(1.3rem, 4vw, 1.9rem);
+  color: var(--gold);
+}
+
+.time-box span {
+  font-size: .82rem;
+  color: #a6b7cf;
+}
+
+.bouquet-card {
+  background: radial-gradient(circle at 50% 35%, rgba(229, 193, 88, .12), rgba(7, 15, 28, .82) 72%);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 20px 14px 16px;
+  margin-bottom: 20px;
+}
+
+.bouquet-stage {
+  position: relative;
+  height: 245px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.flowers-layer {
+  position: relative;
+  width: min(92vw, 440px);
+  height: 215px;
+  z-index: 2;
+}
+
+.rose-stem-item {
+  position: absolute;
+  bottom: 34px;
+  left: 50%;
+  width: 64px;
+  height: var(--h, 175px);
+  transform-origin: bottom center;
+  transform: translateX(calc(-50% + var(--x, 0px))) rotate(var(--angle, 0deg)) scale(.2);
+  opacity: 0;
+  z-index: var(--z, 2);
+  transition: transform .65s cubic-bezier(.2, 1.35, .35, 1), opacity .45s ease;
+  pointer-events: none;
+}
+
+.rose-stem-item.bloomed {
+  opacity: 1;
+  transform: translateX(calc(-50% + var(--x, 0px))) rotate(var(--angle, 0deg)) scale(1);
+}
+
+.rose-stem-item svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .4));
+}
+
+.vase-wrap {
+  position: absolute;
+  bottom: 0;
+  width: 148px;
+  height: 112px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.vase-rim {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 96px;
+  height: 18px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #9ec5ff, #e5c158 50%, #7ea8e6);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, .45);
+  z-index: 4;
+}
+
+.vase-body {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 122px;
+  height: 94px;
+  background: linear-gradient(135deg, rgba(168, 218, 255, .34), rgba(28, 63, 115, .72) 55%, rgba(229, 193, 88, .22));
+  border: 1.5px solid rgba(229, 193, 88, .65);
+  border-radius: 24px 24px 54px 54px;
+  backdrop-filter: blur(4px);
+  box-shadow: inset 12px 0 22px rgba(255, 255, 255, .18), 0 14px 28px rgba(0, 0, 0, .55);
+  overflow: hidden;
+}
+
+.vase-body::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 16px;
+  width: 16px;
+  height: 70px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .5), transparent);
+  transform: rotate(-8deg);
+}
+
+.vase-base {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 84px;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #8b6b1e, var(--gold), #8b6b1e);
+}
+
+.progress-text {
+  margin-top: 12px;
+  color: var(--gold);
+  font-weight: 700;
+  font-size: .98rem;
+}
+
+.quest-card {
+  background: var(--mid);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 20px;
+  text-align: right;
+  direction: rtl;
+}
+
+.day-pill {
+  display: inline-block;
+  background: rgba(229, 193, 88, .15);
+  color: var(--gold);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: .85rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.question-text {
+  font-size: 1.15rem;
+  margin-bottom: 14px;
+  line-height: 1.7;
+}
+
+.answer-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.answer-input {
+  flex: 1 1 220px;
+  background: #091324;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.answer-input:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(229, 193, 88, .16);
+}
+
+.submit-btn,
+.unlock-btn {
+  background: var(--gold);
+  color: var(--deep);
+  border: 0;
+  border-radius: 14px;
+  padding: 12px 20px;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none;
+  display: inline-block;
+  cursor: pointer;
+  transition: transform .2s ease, opacity .2s ease;
+}
+
+.submit-btn:hover:not(:disabled),
+.unlock-btn:not([aria-disabled="true"]):hover {
+  transform: translateY(-1px);
+}
+
+.submit-btn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.unlock-btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  pointer-events: auto;
+}
+
+.feedback {
+  margin-top: 12px;
+  min-height: 24px;
+  font-size: .95rem;
+  color: var(--gold);
+}
+
+.unlock-box {
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px dashed var(--gold);
+  background: rgba(229, 193, 88, .08);
+  text-align: center;
+}
+
+.unlock-box[hidden] {
+  display: none;
+}
+
+.unlock-note {
+  margin-bottom: 12px;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+@media (max-width: 520px) {
+  .wrapper {
+    padding: 20px 14px;
+    border-radius: 22px;
+  }
+
+  .countdown {
+    gap: 6px;
+  }
+
+  .flowers-layer {
+    transform: scale(.88);
+    transform-origin: bottom center;
+  }
+}

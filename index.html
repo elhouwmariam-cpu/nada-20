@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
@@ -98,20 +99,20 @@ const ALLOWED_BESTIE_ANSWERS = new Set([
 ]);
 
 const FLOWER_LAYOUT = [
-  { type: 'rose',   x: -34, angle: -28, h: 196, z: 1, petal: '#e11d48', shade: '#9f1239' },
-  { type: 'tulip',  x: -18, angle: -14, h: 204, z: 1, petal: '#f97316', shade: '#c2410c' },
-  { type: 'lily',   x: 0,   angle: 0,   h: 210, z: 1, petal: '#e5c158', shade: '#a16207' },
-  { type: 'tulip',  x: 18,  angle: 14,  h: 204, z: 1, petal: '#a855f7', shade: '#7e22ce' },
-  { type: 'rose',   x: 34,  angle: 28,  h: 196, z: 1, petal: '#ec4899', shade: '#be185d' },
+  { type: 'rose',      name: 'Rose',      x: -44, y: 0,  angle: -28, h: 196, z: 1, petal: '#c95b6c', shade: '#8d3646' },
+  { type: 'tulip',     name: 'Tulip',     x: -26, y: 4,  angle: -17, h: 204, z: 2, petal: '#d9824b', shade: '#9b5227' },
+  { type: 'lily',      name: 'Lily',      x: -8,  y: 8,  angle: -6,  h: 212, z: 3, petal: '#d4a84f', shade: '#8f6922' },
+  { type: 'orchid',    name: 'Orchid',    x: 12,  y: 7,  angle: 8,   h: 208, z: 3, petal: '#5d928e', shade: '#36615e' },
+  { type: 'sunflower', name: 'Sunflower', x: 34,  y: 3,  angle: 20,  h: 200, z: 2, petal: '#df9d3b', shade: '#9c6318' },
+  { type: 'daisy',     name: 'Daisy',     x: 52,  y: 0,  angle: 30,  h: 192, z: 1, petal: '#e39a82', shade: '#a65d49' },
 
-  { type: 'daisy',  x: -28, angle: -22, h: 174, z: 2, petal: '#fb7185', shade: '#be123c' },
-  { type: 'rose',   x: -14, angle: -10, h: 180, z: 2, petal: '#facc15', shade: '#ca8a04' },
-  { type: 'lily',   x: 0,   angle: 0,   h: 184, z: 2, petal: '#38bdf8', shade: '#0369a1' },
-  { type: 'tulip',  x: 14,  angle: 10,  h: 180, z: 2, petal: '#f472b6', shade: '#be185d' },
-  { type: 'daisy',  x: 28,  angle: 22,  h: 174, z: 2, petal: '#c084fc', shade: '#7e22ce' },
+  { type: 'peony',     name: 'Peony',     x: -36, y: 2,  angle: -22, h: 178, z: 4, petal: '#c47b68', shade: '#844639' },
+  { type: 'lotus',     name: 'Lotus',     x: -16, y: 5,  angle: -11, h: 184, z: 5, petal: '#6e8ea8', shade: '#3e5b73' },
+  { type: 'sunflower', name: 'Sunflower', x: 4,   y: 6,  angle: 2,   h: 186, z: 6, petal: '#c9883a', shade: '#875218' },
+  { type: 'orchid',    name: 'Orchid',    x: 24,  y: 5,  angle: 14,  h: 182, z: 5, petal: '#4d837d', shade: '#2c5551' },
 
-  { type: 'tulip',  x: -14, angle: -10, h: 158, z: 3, petal: '#ff5c8a', shade: '#9e1946' },
-  { type: 'rose',   x: 14,  angle: 10,  h: 158, z: 3, petal: '#fb923c', shade: '#c2410c' }
+  { type: 'tulip',     name: 'Tulip',     x: -16, y: 0,  angle: -12, h: 162, z: 7, petal: '#d67367', shade: '#94433b' },
+  { type: 'peony',     name: 'Peony',     x: 16,  y: 0,  angle: 12,  h: 162, z: 7, petal: '#b87654', shade: '#7b482e' }
 ];
 
 const BLOCKED_ANSWERS = new Set([
@@ -131,9 +132,9 @@ function normalizeArabicText(text) {
 
 function loadState() {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { claimedDays: [], testStep: 1 };
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { claimedDays: [], testStep: 1, positions: {} };
   } catch {
-    return { claimedDays: [], testStep: 1 };
+    return { claimedDays: [], testStep: 1, positions: {} };
   }
 }
 
@@ -144,6 +145,7 @@ function saveState(state) {
 let state = loadState();
 if (!Array.isArray(state.claimedDays)) state.claimedDays = [];
 if (!state.testStep) state.testStep = 1;
+if (!state.positions || typeof state.positions !== 'object') state.positions = {};
 
 function getCurrentQuestDay() {
   if (TEST_MODE) return Math.min(state.testStep, TOTAL_DAYS);
@@ -194,9 +196,9 @@ async function sendAnswerRecord(day, question, answer) {
 
 function createFlowerSvg(layout) {
   const stem = `
-    <path d="M40 74 Q36 136 40 206" stroke="#34d399" stroke-width="5.5" fill="none" stroke-linecap="round"/>
-    <path d="M40 150 Q16 134 14 154 Q26 166 40 158 Z" fill="#10b981"/>
-    <path d="M40 164 Q64 148 66 168 Q54 180 40 172 Z" fill="#059669"/>
+    <path d="M40 74 Q36 136 40 206" stroke="#4d8a74" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+    <path d="M40 150 Q16 134 14 154 Q26 166 40 158 Z" fill="#5da086"/>
+    <path d="M40 164 Q64 148 66 168 Q54 180 40 172 Z" fill="#3c735f"/>
   `;
 
   let head = '';
@@ -215,7 +217,7 @@ function createFlowerSvg(layout) {
         <path d="M28 -8 Q4 -4 -10 16 Q16 14 28 -8 Z" fill="${layout.shade}"/>
         <path d="M-22 14 Q-4 4 4 24 Q-16 22 -22 14 Z" fill="${layout.petal}"/>
         <path d="M22 14 Q4 4 -4 24 Q16 22 22 14 Z" fill="${layout.petal}"/>
-        <circle cx="0" cy="4" r="5" fill="#fef08a"/>
+        <circle cx="0" cy="4" r="5" fill="#f7e2a8"/>
       </g>
     `;
   } else if (layout.type === 'daisy') {
@@ -226,7 +228,49 @@ function createFlowerSvg(layout) {
         <ellipse cx="-17" cy="-6" rx="13" ry="8" transform="rotate(18 -17 -6)" fill="${layout.petal}"/>
         <ellipse cx="12" cy="14" rx="12" ry="8" transform="rotate(35 12 14)" fill="${layout.shade}"/>
         <ellipse cx="-12" cy="14" rx="12" ry="8" transform="rotate(-35 -12 14)" fill="${layout.shade}"/>
-        <circle cx="0" cy="0" r="9" fill="#fde047"/>
+        <circle cx="0" cy="0" r="9" fill="#e6b952"/>
+      </g>
+    `;
+  } else if (layout.type === 'orchid') {
+    head = `
+      <g transform="translate(40, 48)">
+        <ellipse cx="0" cy="-20" rx="11" ry="15" fill="${layout.petal}"/>
+        <ellipse cx="-20" cy="-3" rx="15" ry="10" transform="rotate(-18 -20 -3)" fill="${layout.shade}"/>
+        <ellipse cx="20" cy="-3" rx="15" ry="10" transform="rotate(18 20 -3)" fill="${layout.shade}"/>
+        <path d="M-12 12 Q0 28 12 12 Q0 6 -12 12 Z" fill="${layout.petal}"/>
+        <circle cx="0" cy="4" r="6" fill="#f3dfa6"/>
+      </g>
+    `;
+  } else if (layout.type === 'sunflower') {
+    head = `
+      <g transform="translate(40, 48)">
+        <circle cx="0" cy="-20" r="8" fill="${layout.petal}"/>
+        <circle cx="19" cy="-6" r="8" fill="${layout.petal}"/>
+        <circle cx="12" cy="17" r="8" fill="${layout.petal}"/>
+        <circle cx="-12" cy="17" r="8" fill="${layout.petal}"/>
+        <circle cx="-19" cy="-6" r="8" fill="${layout.petal}"/>
+        <circle cx="0" cy="0" r="13" fill="${layout.shade}"/>
+        <circle cx="0" cy="0" r="7" fill="#53361c"/>
+      </g>
+    `;
+  } else if (layout.type === 'peony') {
+    head = `
+      <g transform="translate(40, 48)">
+        <circle cx="0" cy="0" r="23" fill="${layout.shade}"/>
+        <circle cx="-9" cy="-5" r="15" fill="${layout.petal}"/>
+        <circle cx="9" cy="-5" r="15" fill="${layout.petal}"/>
+        <circle cx="0" cy="8" r="14" fill="${layout.petal}" opacity="0.9"/>
+        <circle cx="0" cy="0" r="6" fill="#f5deb3"/>
+      </g>
+    `;
+  } else if (layout.type === 'lotus') {
+    head = `
+      <g transform="translate(40, 48)">
+        <path d="M0 -26 Q12 -6 0 14 Q-12 -6 0 -26 Z" fill="${layout.petal}"/>
+        <path d="M-24 -10 Q-6 4 0 18 Q-20 12 -24 -10 Z" fill="${layout.shade}"/>
+        <path d="M24 -10 Q6 4 0 18 Q20 12 24 -10 Z" fill="${layout.shade}"/>
+        <path d="M-15 6 Q0 24 15 6 Q0 12 -15 6 Z" fill="${layout.petal}"/>
+        <circle cx="0" cy="4" r="4.5" fill="#e8c364"/>
       </g>
     `;
   } else {
@@ -237,7 +281,7 @@ function createFlowerSvg(layout) {
         <ellipse cx="0" cy="-12" rx="18" ry="20" fill="${layout.petal}"/>
         <ellipse cx="-10" cy="8" rx="15" ry="17" transform="rotate(-12 -10 8)" fill="${layout.petal}"/>
         <ellipse cx="10" cy="8" rx="15" ry="17" transform="rotate(12 10 8)" fill="${layout.petal}"/>
-        <circle cx="0" cy="3" r="10" fill="#ffe5ec" opacity=".4"/>
+        <circle cx="0" cy="3" r="10" fill="#fff1e6" opacity=".45"/>
       </g>
     `;
   }
@@ -245,18 +289,85 @@ function createFlowerSvg(layout) {
   return `<svg viewBox="0 0 80 210" aria-hidden="true">${stem}${head}</svg>`;
 }
 
+function clampToVase(x, y) {
+  const clampedX = Math.max(-56, Math.min(56, x));
+  const clampedY = Math.max(-10, Math.min(26, y));
+  const angle = Math.max(-32, Math.min(32, (clampedX / 56) * 28));
+  return { x: clampedX, y: clampedY, angle };
+}
+
+function enableFlowerDrag(item, day, layout) {
+  const initial = clampToVase(
+    state.positions[day]?.x ?? layout.x,
+    state.positions[day]?.y ?? layout.y
+  );
+  let startX = 0;
+  let startY = 0;
+  let baseX = initial.x;
+  let baseY = initial.y;
+  let dragging = false;
+
+  item.addEventListener('pointerdown', e => {
+    if (!item.classList.contains('bloomed')) return;
+    dragging = true;
+    startX = e.clientX;
+    startY = e.clientY;
+    const current = clampToVase(
+      state.positions[day]?.x ?? layout.x,
+      state.positions[day]?.y ?? layout.y
+    );
+    baseX = current.x;
+    baseY = current.y;
+    item.setPointerCapture(e.pointerId);
+    item.classList.add('dragging');
+  });
+
+  item.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = (e.clientX - startX) * 0.55;
+    const dy = (startY - e.clientY) * 0.45;
+    const next = clampToVase(baseX + dx, baseY + dy);
+    item.style.setProperty('--x', `${next.x}px`);
+    item.style.setProperty('--y', `${next.y}px`);
+    item.style.setProperty('--angle', `${next.angle}deg`);
+  });
+
+  const finish = () => {
+    if (!dragging) return;
+    dragging = false;
+    item.classList.remove('dragging');
+    const rawX = parseFloat(item.style.getPropertyValue('--x')) || layout.x;
+    const rawY = parseFloat(item.style.getPropertyValue('--y')) || layout.y;
+    const next = clampToVase(rawX, rawY);
+    item.style.setProperty('--x', `${next.x}px`);
+    item.style.setProperty('--y', `${next.y}px`);
+    item.style.setProperty('--angle', `${next.angle}deg`);
+    state.positions[day] = next;
+    saveState(state);
+  };
+
+  item.addEventListener('pointerup', finish);
+  item.addEventListener('pointercancel', finish);
+}
+
 function renderFlowers() {
   const layer = $('flowers-layer');
   layer.innerHTML = '';
   FLOWER_LAYOUT.forEach((layout, idx) => {
     const day = idx + 1;
+    const pos = clampToVase(
+      state.positions[day]?.x ?? layout.x,
+      state.positions[day]?.y ?? layout.y
+    );
     const item = document.createElement('div');
     item.className = 'rose-stem-item';
-    item.style.setProperty('--x', `${layout.x}px`);
-    item.style.setProperty('--angle', `${layout.angle}deg`);
+    item.style.setProperty('--x', `${pos.x}px`);
+    item.style.setProperty('--y', `${pos.y}px`);
+    item.style.setProperty('--angle', `${pos.angle}deg`);
     item.style.setProperty('--h', `${layout.h}px`);
     item.style.setProperty('--z', layout.z);
     item.innerHTML = createFlowerSvg(layout);
+    enableFlowerDrag(item, day, layout);
     layer.appendChild(item);
 
     if (state.claimedDays.includes(day)) {

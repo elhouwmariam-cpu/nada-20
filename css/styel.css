@@ -1,3 +1,4 @@
+
 :root {
   --deep: #070f1c;
   --mid: #10203a;
@@ -79,7 +80,7 @@ body {
 
 .bouquet-stage {
   position: relative;
-  height: 245px;
+  height: 255px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -88,33 +89,65 @@ body {
 .flowers-layer {
   position: relative;
   width: min(92vw, 440px);
-  height: 215px;
+  height: 225px;
   z-index: 2;
+  touch-action: none;
 }
 
 .rose-stem-item {
   position: absolute;
-  bottom: 34px;
+  bottom: 54px;
   left: 50%;
   width: 64px;
   height: var(--h, 175px);
   transform-origin: bottom center;
-  transform: translateX(calc(-50% + var(--x, 0px))) rotate(var(--angle, 0deg)) scale(.2);
+  transform:
+    translate3d(calc(-50% + var(--x, 0px)), calc(var(--y, 0px) * -1), 0)
+    rotate(var(--angle, 0deg))
+    scale(.2);
   opacity: 0;
   z-index: var(--z, 2);
-  transition: transform .65s cubic-bezier(.2, 1.35, .35, 1), opacity .45s ease;
-  pointer-events: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  will-change: transform, filter;
+  transition: transform .65s cubic-bezier(.2, 1.35, .35, 1), opacity .45s ease, filter .25s ease;
 }
 
 .rose-stem-item.bloomed {
   opacity: 1;
-  transform: translateX(calc(-50% + var(--x, 0px))) rotate(var(--angle, 0deg)) scale(1);
+  transform:
+    translate3d(calc(-50% + var(--x, 0px)), calc(var(--y, 0px) * -1), 0)
+    rotate(var(--angle, 0deg))
+    scale(1);
+}
+
+.rose-stem-item.bloomed:hover,
+.rose-stem-item.bloomed:focus-visible {
+  z-index: 15;
+  filter: drop-shadow(0 0 10px rgba(229, 193, 88, .55)) brightness(1.08);
+  transform:
+    translate3d(calc(-50% + var(--x, 0px)), calc((var(--y, 0px) * -1) - 6px), 0)
+    rotate(calc(var(--angle, 0deg) * .8))
+    scale(1.06);
+}
+
+.rose-stem-item.dragging {
+  cursor: grabbing;
+  z-index: 30;
+  transition: none;
+  filter: drop-shadow(0 0 14px rgba(229, 193, 88, .8)) brightness(1.14);
+  transform:
+    translate3d(calc(-50% + var(--x, 0px)), calc((var(--y, 0px) * -1) - 8px), 0)
+    rotate(var(--angle, 0deg))
+    scale(1.09);
 }
 
 .rose-stem-item svg {
   width: 100%;
   height: 100%;
   overflow: visible;
+  pointer-events: none;
   filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .4));
 }
 
@@ -123,7 +156,7 @@ body {
   bottom: 0;
   width: 148px;
   height: 112px;
-  z-index: 3;
+  z-index: 4;
   pointer-events: none;
 }
 
@@ -137,7 +170,7 @@ body {
   border-radius: 999px;
   background: linear-gradient(90deg, #9ec5ff, #e5c158 50%, #7ea8e6);
   box-shadow: 0 3px 12px rgba(0, 0, 0, .45);
-  z-index: 4;
+  z-index: 5;
 }
 
 .vase-body {

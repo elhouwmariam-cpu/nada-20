@@ -109,6 +109,8 @@ body {
   z-index: var(--z, 2);
   cursor: grab;
   user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
   -webkit-tap-highlight-color: transparent;
   will-change: transform, filter;
   transition: transform .65s cubic-bezier(.2, 1.35, .35, 1), opacity .45s ease, filter .25s ease;
@@ -120,11 +122,14 @@ body {
     translate3d(calc(-50% + var(--x, 0px)), calc(var(--y, 0px) * -1), 0)
     rotate(var(--angle, 0deg))
     scale(1);
+  animation: idleBreeze 4.6s ease-in-out infinite;
+  animation-delay: calc(var(--z, 1) * -0.55s);
 }
 
 .rose-stem-item.bloomed:hover,
 .rose-stem-item.bloomed:focus-visible {
   z-index: 15;
+  animation: none;
   filter: drop-shadow(0 0 10px rgba(229, 193, 88, .55)) brightness(1.08);
   transform:
     translate3d(calc(-50% + var(--x, 0px)), calc((var(--y, 0px) * -1) - 6px), 0)
@@ -135,12 +140,28 @@ body {
 .rose-stem-item.dragging {
   cursor: grabbing;
   z-index: 30;
+  animation: none;
   transition: none;
   filter: drop-shadow(0 0 14px rgba(229, 193, 88, .8)) brightness(1.14);
   transform:
     translate3d(calc(-50% + var(--x, 0px)), calc((var(--y, 0px) * -1) - 8px), 0)
     rotate(var(--angle, 0deg))
     scale(1.09);
+}
+
+@keyframes idleBreeze {
+  0%, 100% {
+    transform:
+      translate3d(calc(-50% + var(--x, 0px)), calc(var(--y, 0px) * -1), 0)
+      rotate(calc(var(--angle, 0deg) - 1.6deg))
+      scale(1);
+  }
+  50% {
+    transform:
+      translate3d(calc(-50% + var(--x, 0px)), calc((var(--y, 0px) * -1) - 2px), 0)
+      rotate(calc(var(--angle, 0deg) + 1.8deg))
+      scale(1.015);
+  }
 }
 
 .rose-stem-item svg {

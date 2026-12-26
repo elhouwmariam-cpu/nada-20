@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
@@ -309,6 +308,7 @@ function enableFlowerDrag(item, day, layout) {
 
   item.addEventListener('pointerdown', e => {
     if (!item.classList.contains('bloomed')) return;
+    if (e.pointerType === 'touch') e.preventDefault();
     dragging = true;
     startX = e.clientX;
     startY = e.clientY;
@@ -324,6 +324,7 @@ function enableFlowerDrag(item, day, layout) {
 
   item.addEventListener('pointermove', e => {
     if (!dragging) return;
+    if (e.pointerType === 'touch') e.preventDefault();
     const dx = (e.clientX - startX) * 0.55;
     const dy = (startY - e.clientY) * 0.45;
     const next = clampToVase(baseX + dx, baseY + dy);
@@ -332,10 +333,13 @@ function enableFlowerDrag(item, day, layout) {
     item.style.setProperty('--angle', `${next.angle}deg`);
   });
 
-  const finish = () => {
+  const finish = e => {
     if (!dragging) return;
     dragging = false;
     item.classList.remove('dragging');
+    if (e && e.pointerId !== undefined && item.hasPointerCapture(e.pointerId)) {
+      item.releasePointerCapture(e.pointerId);
+    }
     const rawX = parseFloat(item.style.getPropertyValue('--x')) || layout.x;
     const rawY = parseFloat(item.style.getPropertyValue('--y')) || layout.y;
     const next = clampToVase(rawX, rawY);

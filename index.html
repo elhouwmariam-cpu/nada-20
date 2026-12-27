@@ -1,4 +1,4 @@
-
+<!-- 
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
@@ -467,6 +467,501 @@ function updateCountdown() {
   $('h').textContent = String(h).padStart(2, '0');
   $('m').textContent = String(m).padStart(2, '0');
   $('s').textContent = String(s).padStart(2, '0');
+
+  checkUnlock();
+}
+
+renderFlowers();
+renderQuest();
+updateCountdown();
+setInterval(updateCountdown, 1000);
+</script>
+</body>
+</html> -->
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nada 20th Countdown</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styel.css">
+</head>
+<body>
+<main class="wrapper">
+  <h1 class="title">Nada's 20th Bouquet</h1>
+  <p class="subtitle" id="status-note">Answer one prompt each day until Jan 8 at 00:00</p>
+
+  <section class="countdown" aria-label="Countdown">
+    <div class="time-box"><strong id="d">00</strong><span>Days</span></div>
+    <div class="time-box"><strong id="h">00</strong><span>Hours</span></div>
+    <div class="time-box"><strong id="m">00</strong><span>Minutes</span></div>
+    <div class="time-box"><strong id="s">00</strong><span>Seconds</span></div>
+  </section>
+
+  <section class="bouquet-card">
+    <div class="bouquet-stage">
+      <div class="flowers-layer" id="flowers-layer"></div>
+      <div class="vase-wrap" aria-hidden="true">
+        <div class="vase-rim"></div>
+        <div class="vase-body"></div>
+        <div class="vase-base"></div>
+      </div>
+    </div>
+    <div class="progress-text" id="progress-text">0 / 12 flowers collected</div>
+  </section>
+
+  <section class="quest-card">
+    <span class="day-pill" id="day-pill">Day 1 of 12</span>
+    <p class="question-text" id="question-text"></p>
+    <form class="answer-row" id="answer-form">
+      <input class="answer-input" id="answer-input" type="text" placeholder="Write your answer..." autocomplete="off">
+      <button class="submit-btn" id="submit-btn" type="submit">Claim Flower</button>
+    </form>
+    <div class="feedback" id="feedback"></div>
+
+    <div class="unlock-box" id="unlock-box" hidden>
+      <p class="unlock-note" id="unlock-note">Final day reached. Your birthday link unlocks at Jan 8, 00:00.</p>
+      <a class="unlock-btn" id="gift-link" href="#" aria-disabled="true">Open Birthday Gift</a>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const TARGET_YEAR = new Date().getMonth() === 0 && new Date().getDate() <= 8
+  ? new Date().getFullYear()
+  : new Date().getFullYear() + 1;
+
+const UNLOCK_AT = new Date(TARGET_YEAR, 0, 8, 0, 0, 0).getTime();
+const TOTAL_DAYS = 12;
+const STORAGE_KEY = `nada_bouquet_${TARGET_YEAR}_12d_final`;
+
+// Keep empty until Jan 7 night so media stays private until unlock
+const GIFT_URL = '';
+
+// Optional: paste a Formspree/Web3Forms/Apps Script endpoint to collect Nada's answers
+const SUBMISSION_ENDPOINT = 'https://formspree.io/f/xyejlepj';
+
+// Set to false before publishing so it starts normally from Day 1
+const TEST_MODE = false;
+
+const DAILY_QUESTIONS = [
+  'مين أقرب صاحبة ليكي؟',
+  'إيه أكتر خروجة أو ضحكة مستحيل تنسيها بيننا؟',
+  'إيه الحاجة اللي لو شوفتيها في الشارع فجأة هتقولي دي بتعبر عننا؟',
+  'إيه أكتر عادة غريبة أو لزمة فيا بتضحكك؟',
+  'أكتر أكلة أو مشروب يربطك بذكرياتنا على طول؟',
+  'كلمة سر أو لقب بيننا لو حد سمعه مش هيفهم حاجة؟',
+  'إيه أكتر حاجة اتغيرت فيكي للأحسن خلال السنين دي؟',
+  'لو هنعمل خروجة مفاجأة بعد عيد ميلادك، تحبي تبقى فين؟',
+  'أغنية أو جملة أول ما تسمعيها تفتكريني؟',
+  'أكتر ميزة في صداقتنا بتحسي إنها نادرة؟',
+  'إيه أكتر نصيحة أو جملة قلتهالك وفضلت معلّمة معاكي؟',
+  'جاهزة تدخلي على الـ 20 وتفتحي اللي مستنيكي الساعة 12؟'
+];
+
+const ALLOWED_BESTIE_ANSWERS = new Set([
+  'مريم',
+  'mariam',
+  'maryam',
+  'مريم السيد',
+  'مريم الحلو',
+  'mariam el sayed',
+  'mariam alsayed',
+  'maryam el sayed',
+  'mariam elhouw',
+  'mariam al halou',
+  'mariam el halou'
+]);
+
+const FLOWER_LAYOUT = [
+  { type: 'rose',      name: 'Rose',      x: -44, y: 0,  angle: -28, h: 196, z: 1, petal: '#c95b6c', shade: '#8d3646' },
+  { type: 'tulip',     name: 'Tulip',     x: -26, y: 4,  angle: -17, h: 204, z: 2, petal: '#d9824b', shade: '#9b5227' },
+  { type: 'lily',      name: 'Lily',      x: -8,  y: 8,  angle: -6,  h: 212, z: 3, petal: '#d4a84f', shade: '#8f6922' },
+  { type: 'orchid',    name: 'Orchid',    x: 12,  y: 7,  angle: 8,   h: 208, z: 3, petal: '#5d928e', shade: '#36615e' },
+  { type: 'sunflower', name: 'Sunflower', x: 34,  y: 3,  angle: 20,  h: 200, z: 2, petal: '#df9d3b', shade: '#9c6318' },
+  { type: 'daisy',     name: 'Daisy',     x: 52,  y: 0,  angle: 30,  h: 192, z: 1, petal: '#e39a82', shade: '#a65d49' },
+
+  { type: 'peony',     name: 'Peony',     x: -36, y: 2,  angle: -22, h: 178, z: 4, petal: '#c47b68', shade: '#844639' },
+  { type: 'lotus',     name: 'Lotus',     x: -16, y: 5,  angle: -11, h: 184, z: 5, petal: '#6e8ea8', shade: '#3e5b73' },
+  { type: 'sunflower', name: 'Sunflower', x: 4,   y: 6,  angle: 2,   h: 186, z: 6, petal: '#c9883a', shade: '#875218' },
+  { type: 'orchid',    name: 'Orchid',    x: 24,  y: 5,  angle: 14,  h: 182, z: 5, petal: '#4d837d', shade: '#2c5551' },
+
+  { type: 'tulip',     name: 'Tulip',     x: -16, y: 0,  angle: -12, h: 162, z: 7, petal: '#d67367', shade: '#94433b' },
+  { type: 'peony',     name: 'Peony',     x: 16,  y: 0,  angle: 12,  h: 162, z: 7, petal: '#b87654', shade: '#7b482e' }
+];
+
+const BLOCKED_ANSWERS = new Set([
+  'idk', 'idc', 'no', 'nope', 'lol', 'lmao', 'asdf', 'qwer', 'test', 'null', 'nothing',
+  'مش عارفة', 'مش عارف', 'لا', 'ولا حاجة', 'طاف', 'مفيش', 'هبل'
+]);
+
+function normalizeArabicText(text) {
+  return text
+    .trim()
+    .toLowerCase()
+    .replace(/[إأآا]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/\s+/g, ' ');
+}
+
+function loadState() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { claimedDays: [], testStep: 1, positions: {} };
+  } catch {
+    return { claimedDays: [], testStep: 1, positions: {} };
+  }
+}
+
+function saveState(state) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+let state = loadState();
+if (!Array.isArray(state.claimedDays)) state.claimedDays = [];
+if (!state.testStep) state.testStep = 1;
+if (!state.positions || typeof state.positions !== 'object') state.positions = {};
+
+function startOfDayMs(timestamp) {
+  const d = new Date(timestamp);
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+}
+
+function getCurrentQuestDay() {
+  if (TEST_MODE) return Math.min(state.testStep, TOTAL_DAYS);
+
+  const unlockDayStart = startOfDayMs(UNLOCK_AT);
+  const startDay = unlockDayStart - TOTAL_DAYS * 86400000;
+  const todayStart = startOfDayMs(Date.now());
+
+  if (todayStart <= startDay) return 1;
+  const diffDays = Math.floor((todayStart - startDay) / 86400000) + 1;
+  return Math.min(Math.max(diffDays, 1), TOTAL_DAYS);
+}
+
+let lastRenderedDay = getCurrentQuestDay();
+
+function isSillyAnswer(raw) {
+  const value = raw.trim().toLowerCase();
+  if (value.length < 2) return true;
+  if (/^(.)\1+$/.test(value)) return true;
+  if (/^[\d\s\W_]+$/.test(value)) return true;
+  if (BLOCKED_ANSWERS.has(value)) return true;
+  return false;
+}
+
+function isValidAnswerForDay(day, raw) {
+  if (isSillyAnswer(raw)) return { ok: false, reason: 'Too silly. Give a real answer to earn today’s flower.' };
+  if (day === 1) {
+    const normalized = normalizeArabicText(raw);
+    if (!ALLOWED_BESTIE_ANSWERS.has(normalized)) {
+      return { ok: false, reason: 'Try again... you know who your closest bestie is.' };
+    }
+  }
+  return { ok: true };
+}
+
+async function sendAnswerRecord(day, question, answer) {
+  if (!SUBMISSION_ENDPOINT) return;
+  try {
+    await fetch(SUBMISSION_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        day,
+        question,
+        answer,
+        submittedAt: new Date().toISOString()
+      })
+    });
+  } catch {
+    // Keep UX smooth even if offline or blocked
+  }
+}
+
+function createFlowerSvg(layout) {
+  const stem = `
+    <path d="M40 74 Q36 136 40 206" stroke="#4d8a74" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+    <path d="M40 150 Q16 134 14 154 Q26 166 40 158 Z" fill="#5da086"/>
+    <path d="M40 164 Q64 148 66 168 Q54 180 40 172 Z" fill="#3c735f"/>
+  `;
+
+  let head = '';
+  if (layout.type === 'tulip') {
+    head = `
+      <g transform="translate(40, 48)">
+        <path d="M-20 -10 Q-26 24 0 28 Q26 24 20 -10 Q10 4 0 -16 Q-10 4 -20 -10 Z" fill="${layout.shade}"/>
+        <path d="M-13 -14 Q-16 20 0 26 Q16 20 13 -14 Q0 2 0 -18 Q0 2 -13 -14 Z" fill="${layout.petal}"/>
+      </g>
+    `;
+  } else if (layout.type === 'lily') {
+    head = `
+      <g transform="translate(40, 48)">
+        <path d="M0 -28 Q14 -6 0 18 Q-14 -6 0 -28 Z" fill="${layout.petal}"/>
+        <path d="M-28 -8 Q-4 -4 10 16 Q-16 14 -28 -8 Z" fill="${layout.shade}"/>
+        <path d="M28 -8 Q4 -4 -10 16 Q16 14 28 -8 Z" fill="${layout.shade}"/>
+        <path d="M-22 14 Q-4 4 4 24 Q-16 22 -22 14 Z" fill="${layout.petal}"/>
+        <path d="M22 14 Q4 4 -4 24 Q16 22 22 14 Z" fill="${layout.petal}"/>
+        <circle cx="0" cy="4" r="5" fill="#f7e2a8"/>
+      </g>
+    `;
+  } else if (layout.type === 'daisy') {
+    head = `
+      <g transform="translate(40, 48)">
+        <ellipse cx="0" cy="-18" rx="8" ry="13" fill="${layout.petal}"/>
+        <ellipse cx="17" cy="-6" rx="13" ry="8" transform="rotate(-18 17 -6)" fill="${layout.petal}"/>
+        <ellipse cx="-17" cy="-6" rx="13" ry="8" transform="rotate(18 -17 -6)" fill="${layout.petal}"/>
+        <ellipse cx="12" cy="14" rx="12" ry="8" transform="rotate(35 12 14)" fill="${layout.shade}"/>
+        <ellipse cx="-12" cy="14" rx="12" ry="8" transform="rotate(-35 -12 14)" fill="${layout.shade}"/>
+        <circle cx="0" cy="0" r="9" fill="#e6b952"/>
+      </g>
+    `;
+  } else if (layout.type === 'orchid') {
+    head = `
+      <g transform="translate(40, 48)">
+        <ellipse cx="0" cy="-20" rx="11" ry="15" fill="${layout.petal}"/>
+        <ellipse cx="-20" cy="-3" rx="15" ry="10" transform="rotate(-18 -20 -3)" fill="${layout.shade}"/>
+        <ellipse cx="20" cy="-3" rx="15" ry="10" transform="rotate(18 20 -3)" fill="${layout.shade}"/>
+        <path d="M-12 12 Q0 28 12 12 Q0 6 -12 12 Z" fill="${layout.petal}"/>
+        <circle cx="0" cy="4" r="6" fill="#f3dfa6"/>
+      </g>
+    `;
+  } else if (layout.type === 'sunflower') {
+    head = `
+      <g transform="translate(40, 48)">
+        <circle cx="0" cy="-20" r="8" fill="${layout.petal}"/>
+        <circle cx="19" cy="-6" r="8" fill="${layout.petal}"/>
+        <circle cx="12" cy="17" r="8" fill="${layout.petal}"/>
+        <circle cx="-12" cy="17" r="8" fill="${layout.petal}"/>
+        <circle cx="-19" cy="-6" r="8" fill="${layout.petal}"/>
+        <circle cx="0" cy="0" r="13" fill="${layout.shade}"/>
+        <circle cx="0" cy="0" r="7" fill="#53361c"/>
+      </g>
+    `;
+  } else if (layout.type === 'peony') {
+    head = `
+      <g transform="translate(40, 48)">
+        <circle cx="0" cy="0" r="23" fill="${layout.shade}"/>
+        <circle cx="-9" cy="-5" r="15" fill="${layout.petal}"/>
+        <circle cx="9" cy="-5" r="15" fill="${layout.petal}"/>
+        <circle cx="0" cy="8" r="14" fill="${layout.petal}" opacity="0.9"/>
+        <circle cx="0" cy="0" r="6" fill="#f5deb3"/>
+      </g>
+    `;
+  } else if (layout.type === 'lotus') {
+    head = `
+      <g transform="translate(40, 48)">
+        <path d="M0 -26 Q12 -6 0 14 Q-12 -6 0 -26 Z" fill="${layout.petal}"/>
+        <path d="M-24 -10 Q-6 4 0 18 Q-20 12 -24 -10 Z" fill="${layout.shade}"/>
+        <path d="M24 -10 Q6 4 0 18 Q20 12 24 -10 Z" fill="${layout.shade}"/>
+        <path d="M-15 6 Q0 24 15 6 Q0 12 -15 6 Z" fill="${layout.petal}"/>
+        <circle cx="0" cy="4" r="4.5" fill="#e8c364"/>
+      </g>
+    `;
+  } else {
+    head = `
+      <g transform="translate(40, 48)">
+        <ellipse cx="-18" cy="4" rx="16" ry="21" transform="rotate(-22 -18 4)" fill="${layout.shade}"/>
+        <ellipse cx="18" cy="4" rx="16" ry="21" transform="rotate(22 18 4)" fill="${layout.shade}"/>
+        <ellipse cx="0" cy="-12" rx="18" ry="20" fill="${layout.petal}"/>
+        <ellipse cx="-10" cy="8" rx="15" ry="17" transform="rotate(-12 -10 8)" fill="${layout.petal}"/>
+        <ellipse cx="10" cy="8" rx="15" ry="17" transform="rotate(12 10 8)" fill="${layout.petal}"/>
+        <circle cx="0" cy="3" r="10" fill="#fff1e6" opacity=".45"/>
+      </g>
+    `;
+  }
+
+  return `<svg viewBox="0 0 80 210" aria-hidden="true">${stem}${head}</svg>`;
+}
+
+function clampToVase(x, y) {
+  const clampedX = Math.max(-56, Math.min(56, x));
+  const clampedY = Math.max(-10, Math.min(26, y));
+  const angle = Math.max(-32, Math.min(32, (clampedX / 56) * 28));
+  return { x: clampedX, y: clampedY, angle };
+}
+
+function enableFlowerDrag(item, day, layout) {
+  const initial = clampToVase(
+    state.positions[day]?.x ?? layout.x,
+    state.positions[day]?.y ?? layout.y
+  );
+  let startX = 0;
+  let startY = 0;
+  let baseX = initial.x;
+  let baseY = initial.y;
+  let dragging = false;
+
+  item.addEventListener('pointerdown', e => {
+    if (!item.classList.contains('bloomed')) return;
+    if (e.pointerType === 'touch') e.preventDefault();
+    dragging = true;
+    startX = e.clientX;
+    startY = e.clientY;
+    const current = clampToVase(
+      state.positions[day]?.x ?? layout.x,
+      state.positions[day]?.y ?? layout.y
+    );
+    baseX = current.x;
+    baseY = current.y;
+    item.setPointerCapture(e.pointerId);
+    item.classList.add('dragging');
+  });
+
+  item.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    if (e.pointerType === 'touch') e.preventDefault();
+    const dx = (e.clientX - startX) * 0.55;
+    const dy = (startY - e.clientY) * 0.45;
+    const next = clampToVase(baseX + dx, baseY + dy);
+    item.style.setProperty('--x', `${next.x}px`);
+    item.style.setProperty('--y', `${next.y}px`);
+    item.style.setProperty('--angle', `${next.angle}deg`);
+  });
+
+  const finish = e => {
+    if (!dragging) return;
+    dragging = false;
+    item.classList.remove('dragging');
+    if (e && e.pointerId !== undefined && item.hasPointerCapture(e.pointerId)) {
+      item.releasePointerCapture(e.pointerId);
+    }
+    const rawX = parseFloat(item.style.getPropertyValue('--x')) || layout.x;
+    const rawY = parseFloat(item.style.getPropertyValue('--y')) || layout.y;
+    const next = clampToVase(rawX, rawY);
+    item.style.setProperty('--x', `${next.x}px`);
+    item.style.setProperty('--y', `${next.y}px`);
+    item.style.setProperty('--angle', `${next.angle}deg`);
+    state.positions[day] = next;
+    saveState(state);
+  };
+
+  item.addEventListener('pointerup', finish);
+  item.addEventListener('pointercancel', finish);
+}
+
+function renderFlowers() {
+  const layer = $('flowers-layer');
+  layer.innerHTML = '';
+  FLOWER_LAYOUT.forEach((layout, idx) => {
+    const day = idx + 1;
+    const pos = clampToVase(
+      state.positions[day]?.x ?? layout.x,
+      state.positions[day]?.y ?? layout.y
+    );
+    const item = document.createElement('div');
+    item.className = 'rose-stem-item';
+    item.style.setProperty('--x', `${pos.x}px`);
+    item.style.setProperty('--y', `${pos.y}px`);
+    item.style.setProperty('--angle', `${pos.angle}deg`);
+    item.style.setProperty('--h', `${layout.h}px`);
+    item.style.setProperty('--z', layout.z);
+    item.innerHTML = createFlowerSvg(layout);
+    enableFlowerDrag(item, day, layout);
+    layer.appendChild(item);
+
+    if (state.claimedDays.includes(day)) {
+      requestAnimationFrame(() => item.classList.add('bloomed'));
+    }
+  });
+  $('progress-text').textContent = `${state.claimedDays.length} / ${TOTAL_DAYS} flowers collected`;
+}
+
+function renderQuest() {
+  const day = getCurrentQuestDay();
+  lastRenderedDay = day;
+  const q = DAILY_QUESTIONS[day - 1] || `Day ${day} prompt`;
+  $('day-pill').textContent = `Day ${day} of ${TOTAL_DAYS}`;
+  $('question-text').textContent = q;
+
+  const doneAllInTest = TEST_MODE && state.claimedDays.length >= TOTAL_DAYS;
+  const alreadyClaimed = !TEST_MODE && state.claimedDays.includes(day);
+
+  $('answer-input').disabled = doneAllInTest || alreadyClaimed;
+  $('submit-btn').disabled = doneAllInTest || alreadyClaimed;
+  $('feedback').textContent = doneAllInTest
+    ? 'All 12 flowers collected in test mode.'
+    : alreadyClaimed
+      ? 'Flower already claimed for today. Come back tomorrow.'
+      : '';
+}
+
+$('answer-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const day = getCurrentQuestDay();
+  const raw = $('answer-input').value;
+  const check = isValidAnswerForDay(day, raw);
+
+  if (!check.ok) {
+    $('feedback').textContent = check.reason;
+    return;
+  }
+
+  const question = DAILY_QUESTIONS[day - 1] || `Day ${day} prompt`;
+  sendAnswerRecord(day, question, raw.trim());
+
+  if (!state.claimedDays.includes(day)) {
+    state.claimedDays.push(day);
+  }
+  if (TEST_MODE && state.testStep < TOTAL_DAYS) {
+    state.testStep += 1;
+  }
+  saveState(state);
+
+  renderFlowers();
+  renderQuest();
+  $('answer-input').value = '';
+  $('feedback').textContent = `Accepted. Flower #${day} joined your bouquet.`;
+  checkUnlock();
+});
+
+$('gift-link').addEventListener('click', e => {
+  const timeReached = Date.now() >= UNLOCK_AT;
+  if (!timeReached || !GIFT_URL) {
+    e.preventDefault();
+    $('feedback').textContent = 'It unlocks strictly at Jan 8, 00:00.';
+  }
+});
+
+function checkUnlock() {
+  const now = Date.now();
+  const timeReached = now >= UNLOCK_AT;
+  const finalDayReached = now >= (UNLOCK_AT - 86400000) || (TEST_MODE && state.claimedDays.length >= TOTAL_DAYS);
+  const link = $('gift-link');
+
+  $('unlock-box').hidden = !finalDayReached;
+  if (GIFT_URL) link.href = GIFT_URL;
+
+  if (timeReached && GIFT_URL) {
+    link.setAttribute('aria-disabled', 'false');
+    link.style.opacity = '1';
+    $('unlock-note').textContent = 'Midnight arrived on Jan 8. Your birthday gift is open.';
+  } else {
+    link.setAttribute('aria-disabled', 'true');
+    link.style.opacity = '.55';
+    $('unlock-note').textContent = 'Visible for the final day, unlocking strictly at Jan 8, 00:00.';
+  }
+}
+
+function updateCountdown() {
+  const diff = Math.max(0, UNLOCK_AT - Date.now());
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+
+  $('d').textContent = String(d).padStart(2, '0');
+  $('h').textContent = String(h).padStart(2, '0');
+  $('m').textContent = String(m).padStart(2, '0');
+  $('s').textContent = String(s).padStart(2, '0');
+
+  if (getCurrentQuestDay() !== lastRenderedDay) {
+    renderQuest();
+  }
 
   checkUnlock();
 }
